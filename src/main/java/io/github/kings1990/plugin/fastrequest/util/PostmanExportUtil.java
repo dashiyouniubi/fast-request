@@ -32,6 +32,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class PostmanExportUtil {
+    /**
+     * Node type used by {@link CollectionConfiguration.CollectionDetail} for a saved request.
+     * Folder nodes use type {@code 1}.
+     */
+    private static final int REQUEST_NODE_TYPE = 2;
+
     private final List<String> hostList = new ArrayList<>();
     private final LinkedHashMap<String, String> headerMap = new LinkedHashMap<>();
     private final List<DataMapping> headers;
@@ -91,7 +97,7 @@ public class PostmanExportUtil {
 
     private List<PostmanCollection.Item> collectItems(CollectionConfiguration.CollectionDetail node, List<PostmanCollection.Item> itemList) {
         Integer type = node.getType();
-        if (type == 2) {
+        if (type == REQUEST_NODE_TYPE) {
             parseRequest(node, itemList);
         } else {
             PostmanCollection.Item item = new PostmanCollection.Item();
@@ -138,7 +144,7 @@ public class PostmanExportUtil {
     private static PostmanCollection.Body convertToBody(List<ParamKeyValue> urlEncodedKeyValueList, List<ParamKeyValue> multipartKeyValueList, String bodyKeyValueListJson) {
         PostmanCollection.Body result = new PostmanCollection.Body();
         if (!bodyKeyValueListJson.isBlank()) {
-            //json
+            // Raw JSON takes precedence over URL-encoded and multipart form fields.
             result.setMode("raw");
             result.setRaw(bodyKeyValueListJson);
             result.setOptions(PostmanCollection.options);
@@ -184,7 +190,7 @@ public class PostmanExportUtil {
         String completeUrl = domain + rawUrl;
 
         URL url = URLUtil.url(completeUrl);
-//        result.setProtocol(url.getProtocol());
+        // The host variable already contains the full domain (including protocol), so no separate protocol is set.
         if (!hostList.contains(domain)) {
             hostList.add(domain);
         }
